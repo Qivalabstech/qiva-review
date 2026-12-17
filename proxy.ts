@@ -14,7 +14,7 @@ export async function proxy(req: NextRequest) {
     },
   });
   const { data } = await supabase.auth.getUser();
-  if (!data.user && req.nextUrl.pathname.startsWith("/dashboard")) {
+  if (!data.user && (req.nextUrl.pathname.startsWith("/dashboard") || req.nextUrl.pathname.startsWith("/admin"))) {
     const url = req.nextUrl.clone();
     url.pathname = "/login";
     url.search = "";
@@ -23,4 +23,4 @@ export async function proxy(req: NextRequest) {
   return res;
 }
 
-export const config = { matcher: ["/dashboard/:path*"] };
+export const config = { matcher: ["/dashboard/:path*", "/admin/:path*", "/admin"] };

@@ -1,0 +1,10 @@
+node_modules
+.next
+.vercel
+# Never commit settings files: keys live only in your host's encrypted environment variables.
+.env
+.env.*
+*.pem
+*.key
+*.tsbuildinfo
+next-env.d.ts
