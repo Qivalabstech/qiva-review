@@ -1,0 +1,12 @@
+.sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.tent{background:#fff;color:#1f1513;border:2px solid #3a1219;border-radius:18px;padding:20px;text-align:center;break-inside:avoid}
+.tent img{width:70%;height:auto;margin:10px auto;display:block}
+.name{font:700 20px var(--font-head);color:#3a1219}
+.ask{font:700 26px var(--font-head);margin-top:6px}
+.how{font-size:14px;color:#4a3a36}
+.label{margin-top:10px;display:inline-block;background:#ff5a36;color:#fff;font-weight:700;border-radius:99px;padding:4px 14px}
+@media print{
+  @page{size:A4;margin:8mm}
+  .sheet{grid-template-columns:1fr 1fr;gap:6mm}
+  .tent{height:138mm;display:flex;flex-direction:column;justify-content:center;border-width:1.5px}
+}
