@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 
-export default function DashNav() {
+export default function DashNav({ isAdmin = false }: { isAdmin?: boolean }) {
   const path = usePathname();
   const b = useSearchParams().get("b");
   const q = b ? `?b=${b}` : "";
@@ -20,6 +20,7 @@ export default function DashNav() {
         {item("/dashboard", "Live")}
         {item("/dashboard/insights", "Insights")}
         {item("/dashboard/setup", "Setup & QR")}
+        {isAdmin && <Link className="nav" href="/admin">Admin</Link>}
         <button type="button" onClick={logout} style={{ background: "transparent", color: "#fff", borderColor: "rgba(255,255,255,.3)", minHeight: 38 }}>Log out</button>
       </div>
     </header>

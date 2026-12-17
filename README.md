@@ -19,7 +19,8 @@ Stack: Next.js 16 (App Router, TypeScript), Supabase (Postgres, auth), Anthropic
 | WhatsApp alert to manager | `lib/whatsapp.ts` |
 | 14-day trial, paused when it ends | `lib/types.ts` (`isActive`), `components/PlanBanner.tsx` |
 | Privacy and terms templates | `app/privacy`, `app/terms` |
-| Database and security rules | `supabase/schema.sql` |
+| Database and security rules | `supabase/schema.sql` (`002_admin.sql` for existing installs) |
+| Admin panel: customers, onboarding, plans, payments | `app/admin`, `components/admin`, `app/api/admin` |
 
 ## Server settings (keep these secret)
 
@@ -32,6 +33,7 @@ There is no settings file in this project, and none should ever be committed (`.
 | `SUPABASE_SERVICE_ROLE_KEY` | Full database access. **Most sensitive value.** | same page |
 | `APP_URL` | Your live address, e.g. `https://review.qivalabs.com` (no trailing slash). Used in QR codes and sign-in links | your domain |
 | `IP_HASH_SALT` | Any long random string, e.g. from `openssl rand -hex 32` | make one |
+| `ADMIN_EMAILS` | Who can open the admin panel, comma-separated, e.g. `you@qivalabs.com` | your login email |
 | `ANTHROPIC_API_KEY` | AI key | console.anthropic.com |
 | `ANTHROPIC_MODEL` | Optional, defaults to `claude-haiku-5-5` | |
 | `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_ALERT_TEMPLATE`, `WHATSAPP_TEMPLATE_LANG` | Optional WhatsApp alerts | Meta Business, see below |
@@ -48,15 +50,24 @@ In Vercel: Project > Settings > Environment Variables. Add each one for **Produc
 6. **Edit your details.** `lib/plans.ts`: prices and your sales WhatsApp number. `app/privacy` and `app/terms`: company name, address, email, city.
 7. **Test.** Sign up, create a business, open a table QR code on your phone, rate 2 stars, call the manager, and watch the alert land on the dashboard (it updates every 5 seconds).
 
-## Activating a paying customer
+## Admin panel
 
-The trial is 14 days. When a customer pays (UPI, bank transfer or a Razorpay payment link), run this in the Supabase SQL Editor with their slug, which shows in their WhatsApp activation message:
+Open `/admin` (or the **Admin** link in your dashboard) while logged in with an email listed in `ADMIN_EMAILS`. Anyone else gets a 404. Setup: run `supabase/002_admin.sql` once in the Supabase SQL editor (it's already included in `schema.sql` for new installs) and add `ADMIN_EMAILS` in Vercel.
 
-```sql
-update businesses set plan = 'active' where slug = 'spice-route-kitchen-ab12';
-```
+| Page | What you can do |
+| --- | --- |
+| **Customers** (`/admin`) | Totals: businesses, paying, on trial, trials ending in 3 days, scans in 30 days, money received this month. Searchable table of every business with owner email, plan, scans, rating, Google opens and last scan. Filters: trial, ending soon, trial ended, paying, paused, no scans in 7 days |
+| **Onboard business** (`/admin/new`) | Set up a restaurant for its owner: details, Google link, tables, manager WhatsApp, owner email, and trial or paid. Creates the owner's account if needed, then gives you a ready-made login message to copy or open in WhatsApp |
+| **Business page** (`/admin/b/...`) | The owner's stats, recent feedback, details and guest link. Activate the paid plan, extend the trial by 7, 14 or 30 days, or pause (with confirmation). Record payments (amount, UPI/bank/Razorpay/cash, reference, date, with an option to activate at the same time) and see payment history. Activity log of every admin action. Print the table tents yourself |
 
-To pause a non-paying account: `set plan = 'paused'`. To extend a trial: `set trial_ends_at = now() + interval '7 days'`. Owners can't change their own plan from the browser; a database trigger blocks it.
+### Onboarding a restaurant in person
+1. Admin, then Onboard business: fill in the details with the owner's email and choose a trial.
+2. Copy the login message or send it on WhatsApp. The owner logs in at `/login` with that email.
+3. Click **Print table tents** on the business page and bring the printouts.
+4. When they pay, open their page, then **Record a payment** with "Also activate their paid plan" ticked.
+
+### Without the panel
+Plans can still be changed in the Supabase SQL editor, for example `update businesses set plan = 'active' where slug = '...';`.
 
 ## WhatsApp alerts (optional, for the Pro plan)
 
@@ -100,7 +111,6 @@ Meta charges per utility conversation; check current India rates in Meta's prici
 - Razorpay subscriptions with automatic activation by webhook.
 - Google Business Profile API: pull new reviews and post AI replies after approval (needs Google's API access application).
 - QivaPOS: send the review link on the bill or over WhatsApp after payment, and tag feedback by dish and server.
-- Admin page for activating plans, so you don't need the SQL editor.
 
 ## Local development
 

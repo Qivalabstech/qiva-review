@@ -7,6 +7,7 @@ export type Business = {
   google_review_url: string;
   tables: number;
   manager_whatsapp: string | null;
+  city?: string | null;
   plan: "trial" | "active" | "paused";
   trial_ends_at: string;
   created_at: string;
